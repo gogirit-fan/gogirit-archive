@@ -64,6 +64,35 @@
 </head>
 <body class="bg-brand-dark text-slate-100 min-h-screen flex flex-col font-sans selection:bg-brand-red selection:text-white antialiased">
 
+  <!-- 비밀번호 잠금 오버레이 -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] bg-brand-dark flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-red/15 border border-brand-red/30 flex items-center justify-center text-brand-red text-2xl shadow-lg shadow-brand-red/10">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-black text-white tracking-tight">GO!GIRIT! 아카이브</h2>
+        <p class="text-xs text-slate-400 mt-1">영상을 열람하려면 비밀번호를 입력하세요.</p>
+      </div>
+      <form onsubmit="checkPassword(event)" class="space-y-3">
+        <input 
+          type="password" 
+          id="pwInput" 
+          placeholder="비밀번호 입력" 
+          autofocus
+          class="w-full bg-slate-900 border border-brand-border focus:border-brand-red focus:ring-1 focus:ring-brand-red text-white text-sm rounded-xl px-4 py-3 text-center outline-none transition"
+        >
+        <p id="pwError" class="hidden text-xs text-brand-red font-medium">비밀번호가 일치하지 않습니다.</p>
+        <button 
+          type="submit" 
+          class="w-full py-3 rounded-xl bg-brand-red hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-red/25 transition cursor-pointer"
+        >
+          입장하기
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Navigation Bar -->
   <header class="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-brand-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -81,7 +110,7 @@
 
       <div class="flex items-center gap-3">
         <span id="totalBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-          <i class="fa-solid fa-film text-brand-red"></i> 총 <span id="countText" class="text-white font-bold">38</span>개 영상
+          <i class="fa-solid fa-film text-brand-red"></i> 총 <span id="countText" class="text-white font-bold">39</span>개 영상
         </span>
       </div>
     </div>
@@ -172,7 +201,7 @@
       </div>
 
       <div class="text-xs text-slate-400 whitespace-nowrap pl-2">
-        검색결과: <span id="filteredCount" class="text-brand-red font-bold">38</span>개
+        검색결과: <span id="filteredCount" class="text-brand-red font-bold">39</span>개
       </div>
     </div>
   </div>
@@ -278,6 +307,34 @@
 
   <!-- JavaScript Logic -->
   <script>
+    // 비밀번호 검증 로직 (SHA-256 해시값)
+    const TARGET_HASH = "e7a13684b3b833339e253726c8c0204637273b219283795957054341e8724e4b";
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // 이미 인증된 세션인지 확인
+    if (sessionStorage.getItem("gogirit_auth") === TARGET_HASH) {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+
+    async function checkPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById("pwInput").value;
+      const hash = await sha256(input);
+
+      if (hash === TARGET_HASH) {
+        sessionStorage.setItem("gogirit_auth", TARGET_HASH);
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        document.getElementById("pwError").classList.remove("hidden");
+        document.getElementById("pwInput").value = "";
+        document.getElementById("pwInput").focus();
+      }
+    }
+
     const VIDEOS = [
       // 강화도 MT 편
       { id: "WZs23JtufZc", title: "GO!GIRIT! 강화도 MT 1", category: "강화도 MT", ep: "강화도 MT 1부", views: "14.2만회" },
@@ -325,7 +382,8 @@
       { id: "jK1inYIm3Ag", title: "GO!GIRIT! 시즌3 2화 Black & White 팀 데스매치 1부", category: "시즌3", ep: "2화 1부", views: "20.4만회" },
       { id: "cgUA82LBnIE", title: "GO!GIRIT! 시즌3 2화 Black & White 팀 데스매치 2부", category: "시즌3", ep: "2화 2부", views: "17.8만회" },
       { id: "LjFtUFxpnNM", title: "GO!GIRIT! 시즌3 3화 피라미드 술 먹방 1부", category: "시즌3", ep: "3화 1부", views: "0회" },
-      { id: "-cklIzJNfFg", title: "GO!GIRIT! 시즌3 3화 피라미드 술 먹방 2부", category: "시즌3", ep: "3화 2부", views: "0회" }
+      { id: "-cklIzJNfFg", title: "GO!GIRIT! 시즌3 3화 피라미드 술 먹방 2부", category: "시즌3", ep: "3화 2부", views: "0회" },
+      { id: "jNkaZUxmYLE", title: "GO!GIRIT! 시즌3 4화 치열한 신경전!! 블라인드 난사데이!", category: "시즌3", ep: "4화", views: "0회" }
     ];
 
     // 실시간 YouTube Data API 키 연동 (선택 사항)
