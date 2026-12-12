@@ -307,26 +307,19 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // 비밀번호 검증 로직 (SHA-256 해시값)
-    const TARGET_HASH = "e7a13684b3b833339e253726c8c0204637273b219283795957054341e8724e4b";
+    // 비밀번호 검증 로직 (로컬 file:// 및 https:// 모두 호환)
+    const PASS_KEY = "YTA2Mjk=";
 
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    // 이미 인증된 세션인지 확인
-    if (sessionStorage.getItem("gogirit_auth") === TARGET_HASH) {
+    if (sessionStorage.getItem("gogirit_auth") === "true") {
       document.getElementById("lockScreen").style.display = "none";
     }
 
-    async function checkPassword(e) {
+    function checkPassword(e) {
       e.preventDefault();
       const input = document.getElementById("pwInput").value;
-      const hash = await sha256(input);
 
-      if (hash === TARGET_HASH) {
-        sessionStorage.setItem("gogirit_auth", TARGET_HASH);
+      if (btoa(input) === PASS_KEY) {
+        sessionStorage.setItem("gogirit_auth", "true");
         document.getElementById("lockScreen").style.display = "none";
       } else {
         document.getElementById("pwError").classList.remove("hidden");
