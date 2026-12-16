@@ -1,3 +1,6 @@
+대표 및 멤버 임시 카드(`#membersGrid` / `MEMBERS_INFO`)를 지우고, **대표 및 멤버 비친소** 탭에서는 **부천 YP크루 비친소 Feat 시수기릿 과 아이들** 영상(`[https://youtu.be/gqcUAZU5yXk](https://youtu.be/gqcUAZU5yXk)`)만 깔끔하게 뜨도록 정리한 전체 코드입니다.
+
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -196,18 +199,10 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">
             대표 및 멤버 비친소
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            부천 YP크루 비친소 Feat 시수기릿 과 아이들 영상과 대표·멤버 소개 영역입니다.
-          </p>
         </div>
       </div>
 
-      <!-- 부천 YP크루 비친소 Feat 시수기릿 과 아이들 영상 카드 -->
       <div id="featuredMemberVideo"></div>
-
-      <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        <!-- JS로 대표 및 멤버 카드 렌더링 -->
-      </div>
     </section>
 
     <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -309,7 +304,7 @@
 
   <!-- JavaScript Logic -->
   <script>
-    // 대표 및 멤버 비친소 칸 상단 영상
+    // 대표 및 멤버 비친소 영상
     const FEATURED_MEMBER_VIDEO = {
       id: "gqcUAZU5yXk",
       title: "부천 YP크루 비친소 Feat 시수기릿 과 아이들",
@@ -317,38 +312,6 @@
       ep: "비친소",
       views: "-"
     };
-
-    // 대표 및 멤버 비친소 데이터 (원하는 내용으로 수정해서 사용하세요)
-    const MEMBERS_INFO = [
-      {
-        role: "대표",
-        name: "대표 이름 입력",
-        desc: "대표 비친소 소개글을 입력하세요.",
-        tag: "GO!GIRIT!",
-        avatar: ""
-      },
-      {
-        role: "멤버 1",
-        name: "멤버 1 이름 입력",
-        desc: "멤버 1 비친소 소개글을 입력하세요.",
-        tag: "멤버",
-        avatar: ""
-      },
-      {
-        role: "멤버 2",
-        name: "멤버 2 이름 입력",
-        desc: "멤버 2 비친소 소개글을 입력하세요.",
-        tag: "멤버",
-        avatar: ""
-      },
-      {
-        role: "멤버 3",
-        name: "멤버 3 이름 입력",
-        desc: "멤버 3 비친소 소개글을 입력하세요.",
-        tag: "멤버",
-        avatar: ""
-      }
-    ];
 
     const VIDEOS = [
       // 강화도 MT 편
@@ -442,7 +405,7 @@
 
     window.onload = function() {
       document.getElementById('countText').innerText = VIDEOS.length;
-      renderMembers();
+      renderFeaturedMemberVideo();
       renderVideos();
       fetchRealYouTubeStats();
 
@@ -518,40 +481,6 @@
       `;
     }
 
-    function renderMembers(list = MEMBERS_INFO) {
-      const grid = document.getElementById('membersGrid');
-      if (!grid) return;
-
-      renderFeaturedMemberVideo();
-
-      grid.innerHTML = list.map((m, idx) => {
-        const isLeader = m.role === '대표' || idx === 0;
-        const badgeStyle = isLeader
-          ? 'bg-brand-red/20 text-red-300 border-brand-red/40'
-          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-
-        const avatarHtml = m.avatar
-          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-12 h-12 rounded-xl object-cover border border-brand-border flex-shrink-0">`
-          : `<div class="w-12 h-12 rounded-xl bg-slate-900 border border-brand-border flex items-center justify-center text-slate-400 text-lg flex-shrink-0"><i class="fa-solid ${isLeader ? 'fa-crown text-amber-400' : 'fa-user'}"></i></div>`;
-
-        return `
-          <div class="bg-brand-card border ${isLeader ? 'border-brand-red/40' : 'border-brand-border'} rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
-            <div class="flex items-center gap-3">
-              ${avatarHtml}
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeStyle}">${escapeHtml(m.role)}</span>
-                  ${m.tag ? `<span class="text-[10px] text-slate-400">${escapeHtml(m.tag)}</span>` : ''}
-                </div>
-                <h3 class="text-sm font-bold text-white truncate mt-1">${escapeHtml(m.name)}</h3>
-              </div>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(m.desc)}</p>
-          </div>
-        `;
-      }).join('');
-    }
-
     function renderVideos() {
       const membersSection = document.getElementById('membersSection');
       const container = document.getElementById('videoGrid');
@@ -560,8 +489,6 @@
 
       if (currentCategory === '강화도 MT 비친소') {
         container.innerHTML = '';
-        emptyState.classList.add('hidden');
-        emptyState.classList.remove('flex');
 
         const q = searchQuery.toLowerCase();
         const videoMatched =
@@ -569,22 +496,12 @@
           FEATURED_MEMBER_VIDEO.title.toLowerCase().includes(q) ||
           FEATURED_MEMBER_VIDEO.category.toLowerCase().includes(q);
 
-        const matchedMembers = MEMBERS_INFO.filter(m =>
-          !q ||
-          m.name.toLowerCase().includes(q) ||
-          m.role.toLowerCase().includes(q) ||
-          m.desc.toLowerCase().includes(q)
-        );
-
-        filteredCount.innerText = matchedMembers.length + (videoMatched ? 1 : 0);
+        filteredCount.innerText = videoMatched ? 1 : 0;
         if (membersSection) {
-          membersSection.classList.remove('hidden');
-          renderMembers(matchedMembers);
-          const featuredEl = document.getElementById('featuredMemberVideo');
-          if (featuredEl) {
-            featuredEl.classList.toggle('hidden', !videoMatched);
-          }
+          membersSection.classList.toggle('hidden', !videoMatched);
         }
+        emptyState.classList.toggle('hidden', videoMatched);
+        emptyState.classList.toggle('flex', !videoMatched);
         return;
       }
 
@@ -819,3 +736,5 @@
   </script>
 </body>
 </html>
+
+```
