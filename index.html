@@ -135,6 +135,13 @@
           <i class="fa-solid fa-layer-group"></i> 전체보기
         </button>
         <button 
+          onclick="filterCategory('강화도 MT 비친소')" 
+          data-category="강화도 MT 비친소" 
+          class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <i class="fa-solid fa-users"></i> 대표 및 멤버 비친소
+        </button>
+        <button 
           onclick="filterCategory('강화도 MT')" 
           data-category="강화도 MT" 
           class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap"
@@ -179,6 +186,30 @@
 
   <!-- Video Grid Main Content -->
   <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <!-- 대표 및 멤버 비친소 영역 -->
+    <section id="membersSection" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-brand-border/80">
+        <div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            비친소
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">
+            대표 및 멤버 비친소
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            부천 YP크루 비친소 Feat 시수기릿 과 아이들 영상과 대표·멤버 소개 영역입니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 부천 YP크루 비친소 Feat 시수기릿 과 아이들 영상 카드 -->
+      <div id="featuredMemberVideo"></div>
+
+      <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- JS로 대표 및 멤버 카드 렌더링 -->
+      </div>
+    </section>
+
     <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       <!-- Cards rendered via JS -->
     </div>
@@ -278,6 +309,47 @@
 
   <!-- JavaScript Logic -->
   <script>
+    // 대표 및 멤버 비친소 칸 상단 영상
+    const FEATURED_MEMBER_VIDEO = {
+      id: "gqcUAZU5yXk",
+      title: "부천 YP크루 비친소 Feat 시수기릿 과 아이들",
+      category: "강화도 MT 비친소",
+      ep: "비친소",
+      views: "-"
+    };
+
+    // 대표 및 멤버 비친소 데이터 (원하는 내용으로 수정해서 사용하세요)
+    const MEMBERS_INFO = [
+      {
+        role: "대표",
+        name: "대표 이름 입력",
+        desc: "대표 비친소 소개글을 입력하세요.",
+        tag: "GO!GIRIT!",
+        avatar: ""
+      },
+      {
+        role: "멤버 1",
+        name: "멤버 1 이름 입력",
+        desc: "멤버 1 비친소 소개글을 입력하세요.",
+        tag: "멤버",
+        avatar: ""
+      },
+      {
+        role: "멤버 2",
+        name: "멤버 2 이름 입력",
+        desc: "멤버 2 비친소 소개글을 입력하세요.",
+        tag: "멤버",
+        avatar: ""
+      },
+      {
+        role: "멤버 3",
+        name: "멤버 3 이름 입력",
+        desc: "멤버 3 비친소 소개글을 입력하세요.",
+        tag: "멤버",
+        avatar: ""
+      }
+    ];
+
     const VIDEOS = [
       // 강화도 MT 편
       { id: "WZs23JtufZc", title: "GO!GIRIT! 강화도 MT 1", category: "강화도 MT", ep: "강화도 MT 1부", views: "14.2만회" },
@@ -334,12 +406,16 @@
 
     async function fetchRealYouTubeStats() {
       if (!YOUTUBE_API_KEY) return;
-      const ids = VIDEOS.map(v => v.id).join(',');
+      const allVideos = [FEATURED_MEMBER_VIDEO, ...VIDEOS];
+      const ids = allVideos.map(v => v.id).join(',');
       try {
         const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${YOUTUBE_API_KEY}`);
         const data = await res.json();
         if (data.items) {
           data.items.forEach(item => {
+            if (item.id === FEATURED_MEMBER_VIDEO.id && item.statistics && item.statistics.viewCount) {
+              FEATURED_MEMBER_VIDEO.views = formatViewCount(parseInt(item.statistics.viewCount, 10));
+            }
             const vid = VIDEOS.find(v => v.id === item.id);
             if (vid && item.statistics && item.statistics.viewCount) {
               const count = parseInt(item.statistics.viewCount, 10);
@@ -366,6 +442,7 @@
 
     window.onload = function() {
       document.getElementById('countText').innerText = VIDEOS.length;
+      renderMembers();
       renderVideos();
       fetchRealYouTubeStats();
 
@@ -378,10 +455,142 @@
       });
     };
 
+    function renderFeaturedMemberVideo() {
+      const box = document.getElementById('featuredMemberVideo');
+      if (!box) return;
+
+      const v = FEATURED_MEMBER_VIDEO;
+      const thumbUrl = `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;
+
+      box.innerHTML = `
+        <div 
+          class="group bg-brand-card border border-brand-border hover:border-brand-red/60 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-brand-red/10 transition-all duration-300 flex flex-col sm:flex-row cursor-pointer"
+          onclick="openVideoModal('${v.id}')"
+        >
+          <div class="relative aspect-video sm:w-72 md:w-80 flex-shrink-0 overflow-hidden bg-slate-950">
+            <img 
+              src="${thumbUrl}" 
+              alt="${escapeHtml(v.title)}" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              onerror="this.src='https://placehold.co/640x360/0a0e17/ffffff?text=Thumbnail+Not+Found'"
+              loading="lazy"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-12 h-12 rounded-full bg-brand-red/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-play text-lg ml-1"></i>
+              </span>
+            </div>
+            <div class="absolute top-3 left-3">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 backdrop-blur-sm">
+                ${escapeHtml(v.category)}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 flex flex-col justify-between gap-3 flex-grow">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 text-[11px] text-emerald-400 font-semibold">
+                <i class="fa-solid fa-clapperboard"></i> 대표 및 멤버 비친소 영상
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-red-400 transition-colors leading-snug">
+                ${escapeHtml(v.title)}
+              </h3>
+              <p class="text-xs text-slate-400">
+                클릭하여 모달에서 바로 재생하거나 유튜브 새창으로 열 수 있습니다.
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs text-slate-400">
+              <span class="flex items-center gap-1.5 text-slate-200 font-medium">
+                <i class="fa-solid fa-circle-play text-brand-red"></i> 바로 재생
+              </span>
+              <span 
+                onclick="event.stopPropagation(); window.open('https://youtu.be/${v.id}', '_blank');"
+                class="px-2.5 py-1 hover:bg-slate-800 rounded-lg text-slate-300 hover:text-red-400 transition flex items-center gap-1.5"
+                title="유튜브 새창으로 보기"
+              >
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> YouTube
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMembers(list = MEMBERS_INFO) {
+      const grid = document.getElementById('membersGrid');
+      if (!grid) return;
+
+      renderFeaturedMemberVideo();
+
+      grid.innerHTML = list.map((m, idx) => {
+        const isLeader = m.role === '대표' || idx === 0;
+        const badgeStyle = isLeader
+          ? 'bg-brand-red/20 text-red-300 border-brand-red/40'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+
+        const avatarHtml = m.avatar
+          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-12 h-12 rounded-xl object-cover border border-brand-border flex-shrink-0">`
+          : `<div class="w-12 h-12 rounded-xl bg-slate-900 border border-brand-border flex items-center justify-center text-slate-400 text-lg flex-shrink-0"><i class="fa-solid ${isLeader ? 'fa-crown text-amber-400' : 'fa-user'}"></i></div>`;
+
+        return `
+          <div class="bg-brand-card border ${isLeader ? 'border-brand-red/40' : 'border-brand-border'} rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
+            <div class="flex items-center gap-3">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeStyle}">${escapeHtml(m.role)}</span>
+                  ${m.tag ? `<span class="text-[10px] text-slate-400">${escapeHtml(m.tag)}</span>` : ''}
+                </div>
+                <h3 class="text-sm font-bold text-white truncate mt-1">${escapeHtml(m.name)}</h3>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(m.desc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderVideos() {
+      const membersSection = document.getElementById('membersSection');
       const container = document.getElementById('videoGrid');
       const emptyState = document.getElementById('emptyState');
       const filteredCount = document.getElementById('filteredCount');
+
+      if (currentCategory === '강화도 MT 비친소') {
+        container.innerHTML = '';
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+
+        const q = searchQuery.toLowerCase();
+        const videoMatched =
+          !q ||
+          FEATURED_MEMBER_VIDEO.title.toLowerCase().includes(q) ||
+          FEATURED_MEMBER_VIDEO.category.toLowerCase().includes(q);
+
+        const matchedMembers = MEMBERS_INFO.filter(m =>
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.role.toLowerCase().includes(q) ||
+          m.desc.toLowerCase().includes(q)
+        );
+
+        filteredCount.innerText = matchedMembers.length + (videoMatched ? 1 : 0);
+        if (membersSection) {
+          membersSection.classList.remove('hidden');
+          renderMembers(matchedMembers);
+          const featuredEl = document.getElementById('featuredMemberVideo');
+          if (featuredEl) {
+            featuredEl.classList.toggle('hidden', !videoMatched);
+          }
+        }
+        return;
+      }
+
+      if (membersSection) {
+        membersSection.classList.add('hidden');
+      }
 
       const filtered = VIDEOS.filter(item => {
         const matchCategory = (currentCategory === '전체') || (item.category === currentCategory);
@@ -483,7 +692,9 @@
     }
 
     function openVideoModal(videoId) {
-      const video = VIDEOS.find(v => v.id === videoId);
+      const video = (videoId === FEATURED_MEMBER_VIDEO.id)
+        ? FEATURED_MEMBER_VIDEO
+        : VIDEOS.find(v => v.id === videoId);
       if (!video) return;
 
       currentActiveVideo = video;
